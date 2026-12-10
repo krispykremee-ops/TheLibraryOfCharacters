@@ -1,6 +1,90 @@
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 import './App.css'
+const categoryFields = {
+  'Sentient Beings': [
+    'Age',
+    'Date of Birth',
+    'Species',
+    'Height',
+    'Weight',
+    'Occupation',
+    'Origin',
+    'Status'
+  ],
+
+  'Lifeforms': [
+    'Species',
+    'Classification',
+    'Lifespan',
+    'Height',
+    'Habitat',
+    'Diet',
+    'Reproduction'
+  ],
+
+  'Fauna': [
+    'Age',
+    'Lifespan',
+    'Height',
+    'Length',
+    'Weight',
+    'Diet',
+    'Habitat',
+    'Temperament'
+  ],
+
+  'Buildings': [
+    'Building Type',
+    'Location',
+    'Owner',
+    'Construction Date',
+    'Materials',
+    'Condition',
+    'Dimensions'
+  ],
+
+  'Locations': [
+    'Region',
+    'Climate',
+    'Terrain',
+    'Population',
+    'Area',
+    'Government',
+    'Notable Features'
+  ],
+
+  'Items & Artifacts': [
+    'Item Type',
+    'Material',
+    'Origin',
+    'Age',
+    'Weight',
+    'Dimensions',
+    'Condition',
+    'Owner'
+  ],
+
+  'Organizations': [
+    'Organization Type',
+    'Founded',
+    'Headquarters',
+    'Leader',
+    'Membership',
+    'Purpose',
+    'Status'
+  ],
+
+  'Flora': [
+    'Species',
+    'Height',
+    'Lifespan',
+    'Habitat',
+    'Growth Period',
+    'Uses',
+    'Toxicity'
+  ]
+}
 
 const categories = [
   'Sentient Beings',
@@ -28,11 +112,12 @@ const [selectedCategory, setSelectedCategory] = useState(
   const [records, setRecords] = useState([])
 
     const [form, setForm] = useState({
-    category: 'Sentient Beings',
-    name: '',
-    description: '',
-    image: null
-  })
+  category: 'Sentient Beings',
+  name: '',
+  description: '',
+  image: null,
+  details: {}
+})
 
 const [recordsLoading, setRecordsLoading] = useState(true)
 
@@ -169,12 +254,13 @@ async function saveRecord(event) {
     }
 
     const recordData = {
-      category: form.category,
-      name: form.name,
-      description: form.description,
-      image_path: imagePath,
-      updated_at: new Date().toISOString()
-    }
+  category: form.category,
+  name: form.name,
+  description: form.description,
+  details: form.details || {},
+  image_path: imagePath,
+  updated_at: new Date().toISOString()
+}
 
     let savedRecord
 
@@ -329,7 +415,19 @@ const savedForApp = {
         {selectedRecord.description || 'No description has been added.'}
       </p>
     </section>
+<section className="detail-section">
+  <h2>DETAILS & STATISTICS</h2>
 
+  <div className="details-grid">
+    {categoryFields[selectedRecord.category]?.map(field => (
+      <div key={field} className="detail-stat">
+        <label>{field.toUpperCase()}</label>
+        <p>{selectedRecord.details?.[field] || 'Not specified'}</p>
+      </div>
+    ))}
+  </div>
+  
+</section>
     <section className="detail-section">
       <h2>RELATED RECORDS</h2>
       <p>No related records have been connected yet.</p>
@@ -341,12 +439,13 @@ const savedForApp = {
       setEditingRecordId(selectedRecord.id)
       setSelectedRecord(null)
       
-      setForm({
-        category: selectedRecord.category,
-        name: selectedRecord.name,
-        description: selectedRecord.description,
-        image: null
-      })
+    setForm({
+  category: selectedRecord.category,
+  name: selectedRecord.name,
+  description: selectedRecord.description,
+  image: null,
+  details: selectedRecord.details || {}
+})
       setShowForm(true)
     }}
   >
@@ -443,7 +542,32 @@ onClick={async () => {
                 })}
                 placeholder="Describe this entry..."
               />
+<div className="category-details">
+  <h3>DETAILS & STATISTICS</h3>
 
+  <div className="details-grid">
+    {categoryFields[form.category]?.map(field => (
+      <label key={field}>
+        {field}
+
+        <input
+          type="text"
+          value={form.details?.[field] || ''}
+          onChange={event =>
+            setForm({
+              ...form,
+              details: {
+                ...form.details,
+                [field]: event.target.value
+              }
+            })
+          }
+          placeholder={`Enter ${field.toLowerCase()}...`}
+        />
+      </label>
+    ))}
+  </div>
+</div>
               <label>Record Image</label>
               <input
                 type="file"
